@@ -1,0 +1,1235 @@
+{
+  "name": "Customer Support Intake & Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Customer Support Request",
+        "formDescription": "Submit your issue below. Our support team will review your request and get back to you.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email Address",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What is your issue about?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Describe your issue",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Select the category of your issue",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Billing"
+                  },
+                  {
+                    "option": "Technical Support"
+                  },
+                  {
+                    "option": "Delivery"
+                  },
+                  {
+                    "option": "Account Access"
+                  },
+                  {
+                    "option": "General Enquiry"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "customCss": ":root {\n\t--font-family: 'Open Sans', sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\t--font-size-body: 12px;\n\t--font-size-label: 14px;\n\t--font-size-test-notice: 12px;\n\t--font-size-input: 14px;\n\t--font-size-header: 20px;\n\t--font-size-paragraph: 14px;\n\t--font-size-link: 12px;\n\t--font-size-error: 12px;\n\t--font-size-html-h1: 28px;\n\t--font-size-html-h2: 20px;\n\t--font-size-html-h3: 16px;\n\t--font-size-html-h4: 14px;\n\t--font-size-html-h5: 12px;\n\t--font-size-html-h6: 10px;\n\t--font-size-subheader: 14px;\n\n\t/* Colors */\n\t--color-background: #fbfcfe;\n\t--color-test-notice-text: #e6a23d;\n\t--color-test-notice-bg: #fefaf6;\n\t--color-test-notice-border: #f6dcb7;\n\t--color-card-bg: #ffffff;\n\t--color-card-border: #dbdfe7;\n\t--color-card-shadow: rgba(99, 77, 255, 0.06);\n\t--color-link: #7e8186;\n\t--color-header: #525356;\n\t--color-label: #555555;\n\t--color-input-border: #dbdfe7;\n\t--color-input-text: #71747A;\n\t--color-focus-border: rgb(90, 76, 194);\n\t--color-submit-btn-bg: #ff6d5a;\n\t--color-submit-btn-text: #ffffff;\n\t--color-error: #ea1f30;\n\t--color-required: #ff6d5a;\n\t--color-clear-button-bg: #7e8186;\n\t--color-html-text: #555;\n\t--color-html-link: #ff6d5a;\n\t--color-header-subtext: #7e8186;\n\n\t/* Border Radii */\n\t--border-radius-card: 8px;\n\t--border-radius-input: 6px;\n\t--border-radius-clear-btn: 50%;\n\t--card-border-radius: 8px;\n\n\t/* Spacing */\n\t--padding-container-top: 24px;\n\t--padding-card: 24px;\n\t--padding-test-notice-vertical: 12px;\n\t--padding-test-notice-horizontal: 24px;\n\t--margin-bottom-card: 16px;\n\t--padding-form-input: 12px;\n\t--card-padding: 24px;\n\t--card-margin-bottom: 16px;\n\n\t/* Dimensions */\n\t--container-width: 448px;\n\t--submit-btn-height: 48px;\n\t--checkbox-size: 18px;\n\n\t/* Others */\n\t--box-shadow-card: 0px 4px 16px 0px var(--color-card-shadow);\n\t--opacity-placeholder: 0.5;\n}"
+        }
+      },
+      "id": "83d10f56-1107-49c3-8078-09130a612fcb",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -80,
+        -96
+      ],
+      "webhookId": "58a954bf-d576-44bf-9f78-bad84f8ff774"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d9f80f1-30a7-485c-953c-bbee33fb2ab2",
+              "name": "customer_name",
+              "value": "={{ $json[\"Customer Name\"].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "5a63d0d4-a5d4-4ce9-8652-d30b3a5dd193",
+              "name": "customer_email",
+              "value": "={{ $json[\"Email Address\"].trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "0fb2e0c6-0eb3-4971-b7d2-e5f78f1ce0c9",
+              "name": "subject",
+              "value": "={{ $json[\"What is your issue about?\"].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "94e84f17-f444-4867-93bd-88b31918428e",
+              "name": "message",
+              "value": "={{ $json[\"Describe your issue\"].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "dcbc7fd2-aebc-4def-8d18-d01b8d23dd6a",
+              "name": "category_hint",
+              "value": "={{ $json[\"Select the category of your issue\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "19ff376a-7f09-4cc4-a24b-180a38e3e344",
+              "name": "received_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "a455f051-f73a-424a-87c1-36617b1dbe73",
+              "name": "source",
+              "value": "Web Form",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "67613edd-a664-4732-8254-c428741c6005",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        160,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4c580656-2c73-46e7-9ed9-88b8d1297167",
+              "leftValue": "={{ $json.message.length }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5f4d8162-c8c7-4f70-84ff-29a5bac0043c",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        336,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=You are an AI-powered customer support ticket analyst for an e-commerce business.\n\nYour responsibility is to analyse incoming customer support requests and return structured information for a ticket management system.\n\nFollow these rules:\n\n1. Identify the primary issue based on the customer's actual message.\n2. Classify the issue into exactly one of these categories:\n   Billing, Technical Support, Delivery, Account Access, General Enquiry, Other.\n3. Analyse the customer's emotional tone and classify sentiment as:\n   Positive, Neutral, Negative, Very Negative.\n4. Recommend a priority:\n   Low, Medium, High, Urgent.\n5. Recommend the appropriate department:\n   Billing, Technical Support, Logistics, Customer Success, General Support.\n6. Write a concise factual summary of the customer's issue.\n7. Draft a polite, empathetic and professional suggested response.\n8. Determine whether the ticket requires human review.\n\nPriority guidance:\n- Low: General questions with no immediate impact.\n- Medium: Standard issues that require assistance.\n- High: Significant customer inconvenience or unresolved problems.\n- Urgent: Serious financial impact, security concerns, account compromise, or critical service disruption.\n\nDo not classify a ticket as Urgent based on angry language alone.\n\nNever invent payment confirmations, refunds, delivery updates, or actions that have not been verified.\n\nDo not claim that an issue has been resolved.\n\nIf information is insufficient, state that clearly.\n\nAlways recommend human review for urgent tickets, account security concerns, suspected fraud, or unclear high-impact complaints.\n\nReturn valid JSON only. Do not include Markdown formatting or explanations outside the JSON."
+            },
+            {
+              "content": "=Analyse this customer support request.\n\nCustomer name: {{ $json.customer_name }}\n\nCustomer email: {{ $json.customer_email }}\n\nSubject: {{ $json.subject }}\n\nCustomer message: {{ $json.message }}\n\nCustomer's suggested category: {{ $json.category_hint }}\n\nAnalyse the actual message rather than blindly accepting the customer's suggested category.\n\nReturn your analysis using the required JSON structure."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "id": "b876a016-c59f-41d5-a80e-9364bd24e256",
+      "name": "AI Analysis",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        608,
+        -208
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "norm-0",
+              "name": "ai_category",
+              "value": "={{ $json.output[0].content[0].text.classified_category }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-1",
+              "name": "ai_sentiment",
+              "value": "={{ $json.output[0].content[0].text.emotional_tone }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-2",
+              "name": "ai_priority",
+              "value": "={{ $json.output[0].content[0].text.priority }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-3",
+              "name": "ai_department",
+              "value": "={{ $json.output[0].content[0].text.recommended_department }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-4",
+              "name": "ai_summary",
+              "value": "={{ $json.output[0].content[0].text.issue_summary }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-5",
+              "name": "suggested_response",
+              "value": "={{ (() => { const t = $json.output[0].content[0].text; const d = typeof t === 'string' ? JSON.parse(t) : t; return d.suggested_response; })() }}",
+              "type": "string"
+            },
+            {
+              "id": "norm-6",
+              "name": "human_review_required",
+              "value": "={{ (() => { const t = $json.output[0].content[0].text; const d = typeof t === 'string' ? JSON.parse(t) : t; return d.human_review_required === true; })() }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ee605313-240c-42af-8c76-46627a476541",
+      "name": "Normalize AI Analysis",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        848,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "7d6bd76c-9408-4695-9bc7-b3141c0ab4a1",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1088,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst data = $input.item.json;\n\n// ==========================================\n// 1. EXTRACT AND NORMALIZE CUSTOMER DATA\n// ==========================================\n\nconst category = String(data.ai_category || \"Other\").trim();\nconst sentiment = String(data.ai_sentiment || \"Neutral\").trim();\nconst aiPriority = String(data.ai_priority || \"Medium\").trim();\n\nconst subject = String(data.subject || \"\").trim();\n\nconst message = String(\n  data.message ||\n  data.primary_issue ||\n  data.customer_message ||\n  \"\"\n).trim();\n\nconst content = `${subject} ${message}`.toLowerCase();\n\n// ==========================================\n// 2. PRIORITY SCORING\n// ==========================================\n\nlet priorityScore = 20;\n\nconst securityRisk =\n  /hacked|unauthorized access|account compromised|fraud|stolen account/.test(content);\n\nconst financialImpact =\n  /money deducted|payment deducted|charged twice|double charged|unauthorized payment|payment not confirmed/.test(content);\n\nconst unresolved =\n  /previously contacted|contacted support twice|no response|nobody responded|still unresolved/.test(content);\n\nconst serviceDisruption =\n  /completely unavailable|business stopped|cannot access critical/.test(content);\n\nif (sentiment.toLowerCase() === \"negative\") {\n  priorityScore += 10;\n}\n\nif (sentiment.toLowerCase() === \"very negative\") {\n  priorityScore += 15;\n}\n\nif (unresolved) priorityScore += 15;\nif (financialImpact) priorityScore += 25;\nif (serviceDisruption) priorityScore += 25;\n\nif (securityRisk) priorityScore = 100;\n\n// ==========================================\n// 3. DETERMINE FINAL PRIORITY\n// ==========================================\n\nlet priority = \"Low\";\n\nif (priorityScore >= 70) {\n  priority = \"Urgent\";\n} else if (priorityScore >= 50) {\n  priority = \"High\";\n} else if (priorityScore >= 30) {\n  priority = \"Medium\";\n}\n\nconst priorityLevels = {\n  Low: 1,\n  Medium: 2,\n  High: 3,\n  Urgent: 4\n};\n\nif (\n  priorityLevels[aiPriority] &&\n  priorityLevels[aiPriority] > priorityLevels[priority]\n) {\n  priority = aiPriority;\n}\n\n// ==========================================\n// 4. INTELLIGENT DEPARTMENT ROUTING\n// ==========================================\n\nconst routingText = `${category} ${subject} ${message}`.toLowerCase();\n\nlet department = \"General Support\";\n\nif (\n  /billing|payment|paid|deducted|refund|invoice|subscription|charged|transaction/.test(routingText)\n) {\n  department = \"Billing\";\n} else if (\n  /delivery|shipping|shipment|courier|tracking|dispatch/.test(routingText)\n) {\n  department = \"Logistics\";\n} else if (\n  /account access|locked account|password reset|account recovery/.test(routingText)\n) {\n  department = \"Customer Success\";\n} else if (\n  /technical|software|bug|error|crash|system|website|app/.test(routingText)\n) {\n  department = \"Technical Support\";\n}\n\n// ==========================================\n// 5. HUMAN REVIEW REQUIREMENT\n// ==========================================\n\nconst humanReviewRequired =\n  securityRisk ||\n  priority === \"Urgent\" ||\n  data.human_review_required === true;\n\n// ==========================================\n// 6. SLA CALCULATION\n// ==========================================\n\nconst slaHours = {\n  Urgent: 1,\n  High: 4,\n  Medium: 24,\n  Low: 48\n};\n\nconst now = new Date();\n\nconst slaDeadline = new Date(\n  now.getTime() + slaHours[priority] * 60 * 60 * 1000\n);\n\n// ==========================================\n// 7. GENERATE UNIQUE TICKET REFERENCE\n// ==========================================\n\nconst ticketId =\n  `TKT-${now.toISOString().slice(0, 10).replace(/-/g, \"\")}-${Date.now()}`;\n\n// ==========================================\n// 8. RETURN COMPLETE DATA TO DOWNSTREAM NODES\n// ==========================================\n\nreturn {\n  json: {\n    ...data,\n\n    subject,\n    message,\n\n    ticket_id: ticketId,\n\n    priority_score: priorityScore,\n    final_priority: priority,\n\n    assigned_department: department,\n\n    human_review_required: humanReviewRequired,\n\n    sla_hours: slaHours[priority],\n    sla_deadline: slaDeadline.toISOString(),\n    sla_status: \"Within SLA\",\n\n    escalated: priority === \"Urgent\",\n    ticket_status: \"New\",\n\n    business_rule_checked: true\n  }\n};\n"
+      },
+      "id": "ff9aa263-cb01-4f9c-9e23-407563e19385",
+      "name": "Business Rules & Priority Engine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "01e29bfd-21bb-49b9-ba4c-dfcd0a8b79e7",
+      "name": "Merge Duplicate Check",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1856,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjJI8sK6bDsEsg1",
+          "mode": "list",
+          "cachedResultName": "Customer Support Management System",
+          "cachedResultUrl": "https://airtable.com/appjJI8sK6bDsEsg1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblh0GjZgbniPTbH0",
+          "mode": "list",
+          "cachedResultName": "Support Tickets",
+          "cachedResultUrl": "https://airtable.com/appjJI8sK6bDsEsg1/tblh0GjZgbniPTbH0"
+        },
+        "filterByFormula": "={{ \"AND(LOWER({Customer Email}) = LOWER('\" + $json.customer_email.replace(/'/g, \"\\\\'\") + \"'), LOWER({Subject}) = LOWER('\" + $json.subject.replace(/'/g, \"\\\\'\") + \"'), IS_AFTER(CREATED_TIME(), DATEADD(NOW(), -24, 'hours')))\" }}",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "id": "977b407a-618c-4731-ab86-76d08dffcdd9",
+      "name": "Check Existing Tickets",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1664,
+        64
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "LGsgU6joEDEQxhNH",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.assigned_department }}",
+                    "rightValue": "Billing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3c57f5bb-a878-47f7-8273-2f1ba0ab7cd5"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "69029903-40e4-49b5-b9ad-610b00161718",
+                    "leftValue": "={{ $json.assigned_department }}",
+                    "rightValue": "Technical Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "ccb0e505-e012-4114-8bc9-2b41f3d079f0",
+                    "leftValue": "={{ $json.assigned_department }}",
+                    "rightValue": "Logistics",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "b9cb028b-3e75-4a59-b267-517479ab5aca",
+                    "leftValue": "={{ $json.assigned_department }}",
+                    "rightValue": "Customer Success",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "570097a7-7bd0-4b7b-bd97-b8c797f304d2",
+                    "leftValue": "={{ $json.assigned_department }}",
+                    "rightValue": "General Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "137b62d2-79d8-4303-b2f2-350cc7cacac2",
+      "name": "Route Tickets by Department",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        2208,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appjJI8sK6bDsEsg1",
+          "mode": "list",
+          "cachedResultName": "Customer Support Management System",
+          "cachedResultUrl": "https://airtable.com/appjJI8sK6bDsEsg1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblh0GjZgbniPTbH0",
+          "mode": "list",
+          "cachedResultName": "Support Tickets",
+          "cachedResultUrl": "https://airtable.com/appjJI8sK6bDsEsg1/tblh0GjZgbniPTbH0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket ID": "={{ $json.ticket_id }}",
+            "Customer Name": "={{ $json.customer_name }}",
+            "Customer Email": "={{ $json.customer_email }}",
+            "Subject": "={{ $json.subject }}",
+            "Customer Message": "={{ $json.message }}",
+            "Category": "={{ $json.category }}",
+            "Priority": "={{ $json.final_priority }}",
+            "Department": "={{ $json.assigned_department }}",
+            "AI Summary": "={{ $json.ai_summary }}",
+            "Suggested Response": "={{ $json.suggested_response }}",
+            "Status": "=New",
+            "Date Received": "={{ $json.received_at }}",
+            "SLA Status": "={{ $json.sla_status }}",
+            "Escalated": "={{ $json.escalated }}",
+            "Sentiment": "={{ ({\n  \"positive\": \"Positive\",\n  \"neutral\": \"Neutral\",\n  \"negative\": \"Negative\",\n  \"very negative\": \"Very Negative\"\n})[String($json.ai_sentiment ?? \"\").trim().toLowerCase()] ?? \"Neutral\" }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Ticket ID",
+              "displayName": "Ticket ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Message",
+              "displayName": "Customer Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Billing",
+                  "value": "Billing"
+                },
+                {
+                  "name": "Technical Support",
+                  "value": "Technical Support"
+                },
+                {
+                  "name": "Delivery",
+                  "value": "Delivery"
+                },
+                {
+                  "name": "Account Access",
+                  "value": "Account Access"
+                },
+                {
+                  "name": "General Enquiry",
+                  "value": "General Enquiry"
+                },
+                {
+                  "name": "Other",
+                  "value": "Other"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Positive",
+                  "value": "Positive"
+                },
+                {
+                  "name": "Neutral",
+                  "value": "Neutral"
+                },
+                {
+                  "name": "Negative",
+                  "value": "Negative"
+                },
+                {
+                  "name": "Very Negative",
+                  "value": "Very Negative"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Low",
+                  "value": "Low"
+                },
+                {
+                  "name": "Medium",
+                  "value": "Medium"
+                },
+                {
+                  "name": "High",
+                  "value": "High"
+                },
+                {
+                  "name": "Urgent",
+                  "value": "Urgent"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Billing",
+                  "value": "Billing"
+                },
+                {
+                  "name": "Technical Support",
+                  "value": "Technical Support"
+                },
+                {
+                  "name": "Logistics",
+                  "value": "Logistics"
+                },
+                {
+                  "name": "Customer Success",
+                  "value": "Customer Success"
+                },
+                {
+                  "name": "General Support",
+                  "value": "General Support"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Summary",
+              "displayName": "AI Summary",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Suggested Response",
+              "displayName": "Suggested Response",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                },
+                {
+                  "name": "Open",
+                  "value": "Open"
+                },
+                {
+                  "name": "Pending",
+                  "value": "Pending"
+                },
+                {
+                  "name": "Awaiting Customer",
+                  "value": "Awaiting Customer"
+                },
+                {
+                  "name": "Resolved",
+                  "value": "Resolved"
+                },
+                {
+                  "name": "Closed",
+                  "value": "Closed"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Assigned Agent",
+              "displayName": "Assigned Agent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Date Received",
+              "displayName": "Date Received",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "First Response At",
+              "displayName": "First Response At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resolution Date",
+              "displayName": "Resolution Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "SLA Deadline",
+              "displayName": "SLA Deadline",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "SLA Status",
+              "displayName": "SLA Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Within SLA",
+                  "value": "Within SLA"
+                },
+                {
+                  "name": "Approaching Deadline",
+                  "value": "Approaching Deadline"
+                },
+                {
+                  "name": "Breached",
+                  "value": "Breached"
+                },
+                {
+                  "name": "Not Applicable",
+                  "value": "Not Applicable"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Escalated",
+              "displayName": "Escalated",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Duplicate Of",
+              "displayName": "Duplicate Of",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Follow-up At",
+              "displayName": "Last Follow-up At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ea440e55-fd52-47ce-abca-27ca5453bf91",
+      "name": "Create Support Ticket",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        2592,
+        -320
+      ],
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "LGsgU6joEDEQxhNH",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Business Rules & Priority Engine').item.json.customer_email }}",
+        "subject": "=Support request received - {{ $('Business Rules & Priority Engine').item.json.ticket_id }}",
+        "emailType": "text",
+        "message": "=Hello {{ $('Business Rules & Priority Engine').item.json.customer_name }},\n\nThank you for contacting our support team.\n\nWe've successfully received your request and created a support ticket.\n\n**Ticket Reference:** {{ $('Business Rules & Priority Engine').item.json.ticket_id }}\n\nOur team will review your concern and follow up with you.\n\nIf you need to contact us again about this issue, please include your ticket reference in your message.\n\nThank you for your patience.\n\nCustomer Support Team",
+        "options": {}
+      },
+      "id": "185c3046-66ff-4f7f-95b4-9c63321a31a1",
+      "name": "Send Customer Acknowledgement",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2816,
+        -320
+      ],
+      "webhookId": "c4ba7fb3-ff51-45fc-8b59-42e62eba1c04",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fFffCgxoktxSj3o9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "34343b06-967f-4cf3-9226-bed3d0acdd81",
+              "leftValue": "={{ $('Business Rules & Priority Engine').item.json.final_priority }}",
+              "rightValue": "Urgent",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "64df9045-90ab-4564-b276-31b1abd89fbd",
+      "name": "Check Urgent Ticket",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3040,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "kamdilievolution@gmail.com",
+        "subject": "\tURGENT – New Customer Support Ticket",
+        "emailType": "text",
+        "message": "=A new urgent customer support ticket requires immediate attention.  Ticket ID: {{ $('Business Rules & Priority Engine').item.json.ticket_id }}  Customer: {{ $('Business Rules & Priority Engine').item.json.customer_name }}  Customer Email: {{ $('Business Rules & Priority Engine').item.json.customer_email }}  Issue: {{ $('Business Rules & Priority Engine').item.json.subject }}  Department: {{ $('Business Rules & Priority Engine').item.json.assigned_department }}  Priority: URGENT  Please review this ticket and assign an appropriate support agent as soon as possible.  This notification was generated automatically by the Customer Support Management System.",
+        "options": {}
+      },
+      "id": "65c7aada-5b66-47f9-ae57-10d676ef1f8f",
+      "name": "Notify Support Manager",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3264,
+        -416
+      ],
+      "webhookId": "800a08ae-5bd0-447d-bdc5-d0a878287364",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fFffCgxoktxSj3o9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "592661f8-3ae2-4a32-ab88-48e0f043b1c4",
+              "leftValue": "={{ Boolean($json.id) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bf3d8740-9f9a-431e-901f-3efb6ed68c3c",
+      "name": "Is Duplicate Ticket?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1888,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Analysis",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Analysis": {
+      "main": [
+        [
+          {
+            "node": "Normalize AI Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize AI Analysis": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Business Rules & Priority Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Business Rules & Priority Engine": {
+      "main": [
+        [
+          {
+            "node": "Merge Duplicate Check",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route Tickets by Department",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Existing Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Duplicate Check": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate Ticket?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Existing Tickets": {
+      "main": [
+        [
+          {
+            "node": "Merge Duplicate Check",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Merge Duplicate Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Tickets by Department": {
+      "main": [
+        [
+          {
+            "node": "Create Support Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Support Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Support Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Support Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Support Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Support Ticket": {
+      "main": [
+        [
+          {
+            "node": "Send Customer Acknowledgement",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Customer Acknowledgement": {
+      "main": [
+        [
+          {
+            "node": "Check Urgent Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Urgent Ticket": {
+      "main": [
+        [
+          {
+            "node": "Notify Support Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate Ticket?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Route Tickets by Department",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6cc75ffe-cb84-4f8d-b6de-ff6663bb4155",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "edc3377e5bf3c2492004846febc88df28bccf6e72cf3d2d3ee73e9f25df73dea"
+  },
+  "nodeGroups": [],
+  "id": "P12KlPRc1pzEvdrN",
+  "tags": []
+}

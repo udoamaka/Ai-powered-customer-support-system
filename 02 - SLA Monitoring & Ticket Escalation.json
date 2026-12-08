@@ -1,0 +1,678 @@
+{
+  "name": "02 - SLA Monitoring & Ticket Escalation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "cbca2e60-bf9e-411b-b03b-a072e25a1456",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appjJI8sK6bDsEsg1",
+          "mode": "list",
+          "cachedResultName": "Customer Support Management System",
+          "cachedResultUrl": "https://airtable.com/appjJI8sK6bDsEsg1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblh0GjZgbniPTbH0",
+          "mode": "list",
+          "cachedResultName": "Support Tickets",
+          "cachedResultUrl": "https://airtable.com/appjJI8sK6bDsEsg1/tblh0GjZgbniPTbH0"
+        },
+        "filterByFormula": "=AND(\n  {First Response At}=BLANK(),\n  OR(\n    {Status}=\"New\",\n    {Status}=\"Open\",\n    {Status}=\"Pending\"\n  )\n)",
+        "options": {}
+      },
+      "id": "f3d8bf25-84e9-4918-87a3-ba904010ddff",
+      "name": "Fetch Open Support Tickets",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "LGsgU6joEDEQxhNH",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst record = $json;\nconst fields = record.fields ?? record;\n\n// Read Airtable values\nconst deadline = fields[\"SLA Deadline\"];\nconst currentStatus = fields[\"SLA Status\"] || \"Within SLA\";\n\nif (!deadline) {\n  return {\n    json: {\n      ...record,\n      should_update: false,\n      should_notify: false,\n      reason: \"Missing SLA deadline\"\n    }\n  };\n}\n\nconst deadlineTime = new Date(deadline).getTime();\nconst now = Date.now();\n\nif (Number.isNaN(deadlineTime)) {\n  return {\n    json: {\n      ...record,\n      should_update: false,\n      should_notify: false,\n      reason: \"Invalid SLA deadline\"\n    }\n  };\n}\n\n// Calculate remaining time\nconst remainingMinutes = Math.ceil(\n  (deadlineTime - now) / 60000\n);\n\nlet newStatus;\n\nif (remainingMinutes <= 0) {\n  newStatus = \"Breached\";\n} else if (remainingMinutes <= 60) {\n  newStatus = \"Approaching Deadline\";\n} else {\n  newStatus = \"Within SLA\";\n}\n\n// Only update when the status changes\nconst shouldUpdate = newStatus !== currentStatus;\n\n// Notify only when entering an alert state\nconst shouldNotify =\n  shouldUpdate &&\n  [\"Approaching Deadline\", \"Breached\"].includes(newStatus);\n\nreturn {\n  json: {\n    ...record,\n    record_id: record.id,\n    new_sla_status: newStatus,\n    remaining_minutes: remainingMinutes,\n    should_update: shouldUpdate,\n    should_notify: shouldNotify,\n    notification_type: newStatus,\n    checked_at: new Date().toISOString()\n  }\n};\n\n"
+      },
+      "id": "dee35962-6561-4e6a-bf98-10a0af4361fc",
+      "name": "Calculate SLA Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "20123402-8109-4c9f-99b3-cc7bcd4bc8ea",
+              "leftValue": "={{ $json.should_update }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "07409233-fcef-46fe-9fa0-132c8ee37f73",
+      "name": "SLA Status Changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appjJI8sK6bDsEsg1",
+          "mode": "list",
+          "cachedResultName": "Customer Support Management System",
+          "cachedResultUrl": "https://airtable.com/appjJI8sK6bDsEsg1"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblh0GjZgbniPTbH0",
+          "mode": "list",
+          "cachedResultName": "Support Tickets",
+          "cachedResultUrl": "https://airtable.com/appjJI8sK6bDsEsg1/tblh0GjZgbniPTbH0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.record_id }}",
+            "Escalated": false,
+            "SLA Status": "={{ $json.new_sla_status }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Ticket ID",
+              "displayName": "Ticket ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Message",
+              "displayName": "Customer Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Billing",
+                  "value": "Billing"
+                },
+                {
+                  "name": "Technical Support",
+                  "value": "Technical Support"
+                },
+                {
+                  "name": "Delivery",
+                  "value": "Delivery"
+                },
+                {
+                  "name": "Account Access",
+                  "value": "Account Access"
+                },
+                {
+                  "name": "General Enquiry",
+                  "value": "General Enquiry"
+                },
+                {
+                  "name": "Other",
+                  "value": "Other"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Positive",
+                  "value": "Positive"
+                },
+                {
+                  "name": "Neutral",
+                  "value": "Neutral"
+                },
+                {
+                  "name": "Negative",
+                  "value": "Negative"
+                },
+                {
+                  "name": "Very Negative",
+                  "value": "Very Negative"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Low",
+                  "value": "Low"
+                },
+                {
+                  "name": "Medium",
+                  "value": "Medium"
+                },
+                {
+                  "name": "High",
+                  "value": "High"
+                },
+                {
+                  "name": "Urgent",
+                  "value": "Urgent"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Billing",
+                  "value": "Billing"
+                },
+                {
+                  "name": "Technical Support",
+                  "value": "Technical Support"
+                },
+                {
+                  "name": "Logistics",
+                  "value": "Logistics"
+                },
+                {
+                  "name": "Customer Success",
+                  "value": "Customer Success"
+                },
+                {
+                  "name": "General Support",
+                  "value": "General Support"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "AI Summary",
+              "displayName": "AI Summary",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Suggested Response",
+              "displayName": "Suggested Response",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "New",
+                  "value": "New"
+                },
+                {
+                  "name": "Open",
+                  "value": "Open"
+                },
+                {
+                  "name": "Pending",
+                  "value": "Pending"
+                },
+                {
+                  "name": "Awaiting Customer",
+                  "value": "Awaiting Customer"
+                },
+                {
+                  "name": "Resolved",
+                  "value": "Resolved"
+                },
+                {
+                  "name": "Closed",
+                  "value": "Closed"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Assigned Agent",
+              "displayName": "Assigned Agent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Date Received",
+              "displayName": "Date Received",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "First Response At",
+              "displayName": "First Response At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resolution Date",
+              "displayName": "Resolution Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "SLA Deadline",
+              "displayName": "SLA Deadline",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "SLA Status",
+              "displayName": "SLA Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Within SLA",
+                  "value": "Within SLA"
+                },
+                {
+                  "name": "Approaching Deadline",
+                  "value": "Approaching Deadline"
+                },
+                {
+                  "name": "Breached",
+                  "value": "Breached"
+                },
+                {
+                  "name": "Not Applicable",
+                  "value": "Not Applicable"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Escalated",
+              "displayName": "Escalated",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Duplicate Of",
+              "displayName": "Duplicate Of",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Last Follow-up At",
+              "displayName": "Last Follow-up At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a6d76a61-a795-476b-9d0b-7bc0d4d90c8b",
+      "name": "Update Ticket SLA Status",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -96
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "LGsgU6joEDEQxhNH",
+          "name": "Airtable account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b203a3c1-c665-42c6-a6dd-69adfed80db0",
+              "leftValue": "={{ $('Calculate SLA Status').item.json.new_sla_status }}",
+              "rightValue": "Approaching Deadline",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "c0c7be70-b436-44c4-9351-c475566a1307",
+              "leftValue": "={{ $('Calculate SLA Status').item.json.new_sla_status }}",
+              "rightValue": "Breached",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "2be564bd-f0e7-4e25-9ce1-5e0d3367e9c4",
+      "name": "Check SLA Alert Type",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1136,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "kamdilievolution@gmail.com",
+        "subject": "={{ $('Calculate SLA Status').item.json.new_sla_status === 'Breached' ? 'SLA BREACHED - Support Ticket ' : 'SLA WARNING - Support Ticket ' }}{{ $('Calculate SLA Status').item.json.record_id }}",
+        "message": "=Hello Support Team,\n\nThe Customer Support Management System has detected an SLA status change.\n\nTicket ID: {{ $('Calculate SLA Status').item.json[\"Ticket ID\"] }}\n\nCustomer: {{ $('Calculate SLA Status').item.json.fields?.[\"Customer Name\"] || $('Calculate SLA Status').item.json[\"Customer Name\"] }}\n\nPriority: {{ $('Calculate SLA Status').item.json.fields?.[\"Priority\"] || $('Calculate SLA Status').item.json[\"Priority\"] }}\n\nCurrent SLA Status: {{ $('Calculate SLA Status').item.json.new_sla_status }}\n\nRemaining Time (minutes): {{ $('Calculate SLA Status').item.json.remaining_minutes }}\n\nPlease review this ticket and take the necessary action.\n\nThis is an automated notification from the Customer Support Management System.",
+        "options": {}
+      },
+      "id": "737d0f28-5400-4059-86f7-dfabfabbb810",
+      "name": "Send SLA Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1360,
+        -112
+      ],
+      "webhookId": "3910bd83-2693-4bb9-8605-c59f960e6fbc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "fFffCgxoktxSj3o9",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Open Support Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Open Support Tickets": {
+      "main": [
+        [
+          {
+            "node": "Calculate SLA Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate SLA Status": {
+      "main": [
+        [
+          {
+            "node": "SLA Status Changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SLA Status Changed?": {
+      "main": [
+        [
+          {
+            "node": "Update Ticket SLA Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Ticket SLA Status": {
+      "main": [
+        [
+          {
+            "node": "Check SLA Alert Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check SLA Alert Type": {
+      "main": [
+        [
+          {
+            "node": "Send SLA Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5ca45bdf-e28d-422c-a435-305dcc2d2685",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "edc3377e5bf3c2492004846febc88df28bccf6e72cf3d2d3ee73e9f25df73dea"
+  },
+  "nodeGroups": [],
+  "id": "k5BtJXvBppStA3aM",
+  "tags": []
+}
