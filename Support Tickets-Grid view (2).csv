@@ -1,0 +1,17 @@
+﻿Ticket ID,Customer Name,Customer Email,Subject,Customer Message,Category,Sentiment,Priority,Department,AI Summary,Suggested Response,Status,Assigned Agent,Date Received,First Response At,Resolution Date,SLA Deadline,SLA Status,Escalated,Duplicate Of,Last Follow-up At
+TKT-20261126-1795732921460,Emily Carter,emily.carter@email.com,Payment deducted but issue unresolved,"I placed an order two days ago and paid ₦45,000 using my debit card. The money was deducted immediately, but my order is still showing as pending payment. I have contacted your support team once already but haven't received any response. I need this issue investigated because I don't want to lose my money.",Billing,Negative,High,Billing,,"Dear Emily, 
+
+Thank you for reaching out to us. I apologize for the frustration you're experiencing regarding your recent order payment. I understand how concerning it must be to see your money deducted yet have your order show as pending. Please know that your issue is important to us, and I assure you we will investigate this matter promptly. 
+
+In the meantime, please feel free to reply to this message if you have any further questions or concerns. Thank you for your patience as we work to resolve this issue. 
+
+Best regards, 
+Customer Support Team",New,,2026-11-26 11:41pm,,,2026-11-27 12:00am,Breached,,,
+TKT-20261208-1796688379947,test one,testone@gmail.com,delayed delivery,its been 4 days i have not gotten my delivery.,Delivery,Neutral,High,Logistics,,"Dear [Customer's Name],
+
+Thank you for reaching out to us. We sincerely apologize for the delay you are experiencing with your delivery. We understand how important it is for you to receive your order on time. Please rest assured that we are looking into this matter and will provide you with updates as soon as possible.
+
+Thank you for your patience, and we appreciate your understanding.
+
+Best regards,
+Customer Support Team",New,,2026-12-8 1:06am,,,2026-12-8 1:06am,Breached,,,
